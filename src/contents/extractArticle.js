@@ -81,8 +81,169 @@ marked.setOptions({
     sanitize: false
 });
 
+function detectEditorPage() {
+    const url = window.location.href;
+    const editorPatterns = [
+        { pattern: /zhuanlan\.zhihu\.com\/write/i, name: 'zhihu-editor' },
+        { pattern: /card\.weibo\.com\/article/i, name: 'weibo-editor' },
+        { pattern: /member\.bilibili\.com\/platform\/upload\/text/i, name: 'bilibili-editor' },
+        { pattern: /i\.cnblogs\.com\/EditArticles/i, name: 'cnblog-editor' },
+        { pattern: /wordpress.*wp-admin\/post-new\.php/i, name: 'wordpress-editor' },
+        { pattern: /wp-admin\/post\.php/i, name: 'wordpress-editor' },
+        { pattern: /emlog.*admin\/blogger\.php/i, name: 'emlog-editor' },
+        { pattern: /discuz.*forum\.php.*mod=post/i, name: 'discuz-editor' },
+    ];
+
+    for (const { pattern, name } of editorPatterns) {
+        if (pattern.test(url)) {
+            return name;
+        }
+    }
+
+    const hasContentEditable = document.querySelector('[contenteditable="true"]');
+    const hasTextarea = document.querySelector('textarea[placeholder*="内容"], textarea[placeholder*="正文"], textarea[placeholder*="文章"]');
+    const hasTitleInput = document.querySelector('input[placeholder*="标题"], input[placeholder*="题目"], input[placeholder*="Title"]');
+
+    if (hasContentEditable || hasTextarea || hasTitleInput) {
+        return 'generic-editor';
+    }
+
+    return null;
+}
+
+function extractFromEditor(editorType) {
+    console.log(`检测到编辑器页面: ${editorType}`);
+
+    let title = '';
+    let content = '';
+
+    const titleSelectors = [
+        'input[placeholder*="标题"]',
+        'input[placeholder*="题目"]',
+        'input[placeholder*="Title"]',
+        'input[placeholder*="文章标题"]',
+        'textarea[placeholder*="标题"]',
+        'h1[contenteditable="true"]',
+        '.title-input input',
+        '.title-textarea textarea',
+        '[class*="title"] input',
+        '[class*="Title"] input',
+        'input[name*="title"]',
+        'input[name*="Title"]',
+    ];
+
+    for (const selector of titleSelectors) {
+        const el = document.querySelector(selector);
+        if (el) {
+            if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+                title = el.value || el.textContent;
+            } else {
+                title = el.textContent || el.innerText;
+            }
+            if (title && title.trim()) {
+                break;
+            }
+        }
+    }
+
+    if (!title) {
+        const h1Elements = document.querySelectorAll('h1');
+        for (const h1 of h1Elements) {
+            const text = h1.textContent.trim();
+            if (text && text.length > 0 && text.length < 200) {
+                title = text;
+                break;
+            }
+        }
+    }
+
+    const contentSelectors = [
+        '[contenteditable="true"]',
+        'textarea[placeholder*="内容"]',
+        'textarea[placeholder*="正文"]',
+        'textarea[placeholder*="文章"]',
+        'textarea[placeholder*="Content"]',
+        '.editor-content [contenteditable="true"]',
+        '.article-content [contenteditable="true"]',
+        '[class*="editor"] [contenteditable="true"]',
+        '[class*="content"] [contenteditable="true"]',
+        'textarea[name*="content"]',
+        'textarea[name*="Content"]',
+        'textarea[name*="body"]',
+        'textarea[name*="Body"]',
+    ];
+
+    for (const selector of contentSelectors) {
+        const elements = document.querySelectorAll(selector);
+        for (const el of elements) {
+            let elContent = '';
+            if (el.tagName === 'TEXTAREA') {
+                elContent = el.value;
+            } else {
+                elContent = el.innerHTML || el.innerText;
+            }
+            
+            if (elContent && elContent.trim().length > 20) {
+                content = elContent;
+                break;
+            }
+        }
+        if (content) break;
+    }
+
+    if (!content) {
+        const allTextareas = document.querySelectorAll('textarea');
+        for (const textarea of allTextareas) {
+            if (textarea.value && textarea.value.trim().length > 50) {
+                content = textarea.value;
+                break;
+            }
+        }
+    }
+
+    if (!content) {
+        const allContentEditable = document.querySelectorAll('[contenteditable="true"]');
+        for (const el of allContentEditable) {
+            const html = el.innerHTML;
+            if (html && html.trim().length > 50) {
+                content = html;
+                break;
+            }
+        }
+    }
+
+    if (!title) {
+        title = document.title || '无标题';
+    }
+
+    if (!content) {
+        console.warn('无法从编辑器提取内容，使用页面内容');
+        const mainContent = document.querySelector('main') || document.querySelector('.main') || document.body;
+        content = mainContent.innerHTML;
+    }
+
+    return {
+        title: title.trim(),
+        content: content,
+        excerpt: '',
+        byline: '',
+        dir: 'ltr',
+        siteName: '',
+        publishedTime: null,
+        isEditorPage: true,
+        editorType: editorType
+    };
+}
+
 export function extractArticle() {
     try {
+        const editorType = detectEditorPage();
+        
+        if (editorType) {
+            console.log(`检测到编辑器页面，使用编辑器提取逻辑: ${editorType}`);
+            return extractFromEditor(editorType);
+        }
+
         const docClone = document.cloneNode(true);
         
         const scripts = docClone.querySelectorAll('script, style, noscript');
@@ -119,6 +280,15 @@ export function extractArticle() {
         }
     } catch (error) {
         console.error('提取文章失败:', error);
+        
+        const editorType = detectEditorPage();
+        if (editorType) {
+            try {
+                return extractFromEditor(editorType);
+            } catch (e) {
+                console.error('从编辑器提取也失败:', e);
+            }
+        }
         
         const title = document.title || '无标题';
         const bodyContent = document.body.innerHTML;
