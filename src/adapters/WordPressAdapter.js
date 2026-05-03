@@ -60,7 +60,7 @@ export default class WordPressAdapter extends BaseAdapter {
                         });
     
                     } catch (error) {
-                        console.error(`${wordpressAccount.platformName} 处理时出错: ${error.message}`);
+                        console.log(`${wordpressAccount.platformName} 未登录或获取信息失败: ${error.message}`);
                         continue;
                     }
                 }

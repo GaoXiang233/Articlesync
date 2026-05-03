@@ -61,7 +61,7 @@ export default class DiscuzAdapter extends BaseAdapter {
                         });
 
                     } catch (error) {
-                        console.error(`${discuzAccount.platformName} 处理时出错: ${error.message}`);
+                        console.log(`${discuzAccount.platformName} 未登录或获取信息失败: ${error.message}`);
                         continue;
                     }
                 }

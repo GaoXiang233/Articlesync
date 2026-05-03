@@ -31,10 +31,15 @@ export default class WeiboAdapter extends BaseAdapter {
                     icon: 'https://weibo.com/favicon.ico',
                 };
             } else {
-                throw new Error('CONFIG not found');
+                throw new Error('未登录');
             }
         } catch (error) {
-            console.error('Error fetching Weibo user metadata:', error);
+            if (error.message === '未登录') {
+                throw error;
+            }
+            if (error.statusText === 'error' || error.message.includes('Failed to fetch')) {
+                throw new Error('未登录');
+            }
             throw error;
         }
     }

@@ -55,7 +55,7 @@ export default class EmlogAdapter extends BaseAdapter {
                         });
     
                     } catch (error) {
-                        console.error(`${emlogAccount.platformName} 处理时出错: ${error.message}`);
+                        console.log(`${emlogAccount.platformName} 未登录或获取信息失败: ${error.message}`);
                         continue;
                     }
                 }
