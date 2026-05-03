@@ -2,34 +2,63 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <title>插件设置</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文章同步助手</title>
     <link rel="stylesheet" href="popup.css">
 </head>
 <body>
     <div class="container">
         <div class="nav-tabs">
-            <div class="tab active" id="status-tab">状态</div>
-            <div class="tab" id="account-tab">账号</div>
+            <div class="tab active" id="status-tab">同步状态</div>
+            <div class="tab" id="account-tab">账号管理</div>
             <div class="tab" id="about-tab">关于</div>
         </div>
+        
         <div class="content">
             <div id="status-content" class="content-section">
+                <h3>同步任务</h3>
                 <div id="task-status"></div>
             </div>
+            
             <div id="account-content" class="content-section hidden">
-                <div id="account-list"></div> 
+                <h3>已登录账号</h3>
+                <div id="account-list"></div>
             </div>
+            
             <div id="about-content" class="content-section hidden">
-                <h3>ArticleSync 是一个浏览器扩展，帮助用户轻松将文章同步发布到多个社交平台。它提供了一站式解决方案，让你在不同的社交媒体平台上同步文章变得简单高效。</h3>
-                <p>插件版本：1.0.0</p>
-                <p>版权信息：© 2024 <a href="https://MoeJue.cn" target="_blank">阿珏酱</a></p>
-                <p>GitHub：<a href="https://github.com/iAJue/Articlesync" target="_blank">https://github.com/iAJue/Articlesync</a></p>
-                <img src="../images/Feeding.gif" style="width: 100%;">
+                <h3>关于 ArticleSync</h3>
+                <p style="color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px;">
+                    ArticleSync 是一个浏览器扩展，帮助用户轻松将文章同步发布到多个社交平台。
+                    它提供了一站式解决方案，让你在不同的社交媒体平台上同步文章变得简单高效。
+                </p>
+                <div style="margin-bottom: 12px;">
+                    <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 4px;">
+                        <strong style="color: var(--text-primary);">插件版本：</strong>1.1.0
+                    </p>
+                    <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 4px;">
+                        <strong style="color: var(--text-primary);">版权信息：</strong>© 2024 <a href="https://MoeJue.cn" target="_blank" style="color: var(--primary-color); text-decoration: none;">阿珏酱</a>
+                    </p>
+                    <p style="font-size: 13px; color: var(--text-secondary);">
+                        <strong style="color: var(--text-primary);">GitHub：</strong><a href="https://github.com/iAJue/Articlesync" target="_blank" style="color: var(--primary-color); text-decoration: none;">https://github.com/iAJue/Articlesync</a>
+                    </p>
+                </div>
+                <img src="../images/Feeding.gif" style="width: 100%; border-radius: var(--radius-md); margin-top: 10px;">
             </div>
         </div>
+        
         <div id="add-account-section" class="hidden">
-            <button class="btn" id="back-to-tabs-btn">返回</button>
-            <p>除WordPress、Emlog等开源自建平台外，其它平台只要在当前浏览器登录过即可被识别到账号，无需手动添加</p>
+            <div class="section-header">
+                <h3>添加账号</h3>
+                <button id="back-to-tabs-btn">返回</button>
+            </div>
+            
+            <div class="info-card">
+                <p>
+                    <strong>提示：</strong>除 WordPress、Emlog 等开源自建平台外，
+                    其它平台只要在当前浏览器登录过即可被识别到账号，无需手动添加。
+                </p>
+            </div>
+            
             <div id="add-account-list" class="account-options">
                 <div class="account-option" data-platform="emlog">
                     <img src="https://www.emlog.net/docs/img/logo.svg" alt="Emlog" class="platform-icon">
@@ -48,21 +77,37 @@
                     <p class="platform-name">Typecho 博客</p>
                 </div>
             </div>
+            
             <div id="account-url-input" class="hidden">
-                <input type="text" id="account-name" placeholder="请输入平台名称">
-                <input type="text" id="account-url" placeholder="你的平台的网址，包含http(s)://">
-                <button class="btn" id="save-account-btn">保存账号</button>
+                <div class="input-group">
+                    <label for="account-name">平台名称</label>
+                    <input type="text" id="account-name" placeholder="例如：我的博客" required>
+                </div>
+                <div class="input-group">
+                    <label for="account-url">平台网址</label>
+                    <input type="text" id="account-url" placeholder="请输入完整网址，包含 http(s)://" required>
+                </div>
+                <div class="input-actions">
+                    <button id="save-account-btn">保存账号</button>
+                </div>
             </div>
-            <div id="other-account-list">
+            
+            <div class="saved-accounts-section">
+                <h4>已保存的自建平台</h4>
+                <div id="other-account-list"></div>
             </div>
         </div>
+        
         <div class="bottom-buttons">
-            <button class="btn" id="group-btn">交流群 ⚤</button>
-            <button class="btn" id="feedback-btn">问题反馈</button>
-            <button class="btn" id="clear-btn">清空记录</button>
-            <button class="btn" id="add-account-btn">添加账号</button>
+            <button class="btn secondary" id="group-btn">交流群</button>
+            <button class="btn secondary" id="feedback-btn">问题反馈</button>
+            <button class="btn danger" id="clear-btn">清空记录</button>
+            <button class="btn primary" id="add-account-btn">添加账号</button>
         </div>
     </div>
+    
+    <div id="toast" class="toast"></div>
+    
     <script src="popup.js"></script>
 </body>
 </html>

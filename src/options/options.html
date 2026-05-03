@@ -1,61 +1,125 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>插件设置</title>
+    <title>文章同步助手 - 设置</title>
     <link rel="stylesheet" href="options.css">
 </head>
-
 <body>
     <div class="container">
+        <div class="header">
+            <h1>文章同步助手</h1>
+            <p>多平台文章同步扩展设置</p>
+        </div>
+        
         <div class="tabs">
             <button class="tab-button active" data-tab="config">插件配置</button>
             <button class="tab-button" data-tab="about">关于插件</button>
         </div>
+        
         <div class="tab-content active" id="config">
             <form id="settingsForm">
-                <div class="form-group horizontal">
-                    <label for="forum-id">Discuz论坛文章同步平台</label>
-                    <select id="platform-select" name="platform-select">
-                        <option value="">请选择平台</option>
-                    </select>
+                <div class="form-section">
+                    <h3 class="form-section-title">Discuz 论坛设置</h3>
+                    
+                    <div class="info-card">
+                        <p><strong>提示：</strong>以下设置仅适用于自建的 Discuz 论坛平台。请先在「添加账号」中添加您的论坛地址。</p>
+                    </div>
+                    
+                    <div class="form-group horizontal">
+                        <label for="platform-select">
+                            选择同步平台
+                            <span class="hint">(需先添加账号)</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <select id="platform-select" name="platform-select">
+                                <option value="">请选择平台</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group horizontal">
+                        <label for="forum-id">
+                            同步板块 ID
+                            <span class="hint">(选填)</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="text" id="forum-id" name="forum-id" placeholder="例如：2">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group horizontal">
+                        <label for="category-id">
+                            同步分类 ID
+                            <span class="hint">(选填)</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="text" id="category-id" name="category-id" placeholder="例如：1">
+                        </div>
+                    </div>
                 </div>
-                <div class="form-group horizontal">
-                    <label for="forum-id">Discuz论坛同步板块ID:</label>
-                    <input type="text" id="forum-id" name="forum-id" placeholder="请输入板块ID">
+                
+                <div class="form-section">
+                    <h3 class="form-section-title">博客园设置</h3>
+                    
+                    <div class="form-group horizontal">
+                        <label for="sync-type">同步文章类型</label>
+                        <div class="input-wrapper">
+                            <select id="sync-type" name="sync-type">
+                                <option value="1">随笔</option>
+                                <option value="2">文章</option>
+                                <option value="3">日志</option>
+                            </select>
+                        </div>
+                    </div>
                 </div>
-                <div class="form-group horizontal">
-                    <label for="category-id">Discuz论坛同步分类ID:</label>
-                    <input type="text" id="category-id" name="category-id" placeholder="请输入分类ID">
+                
+                <div class="form-section">
+                    <h3 class="form-section-title">通用设置</h3>
+                    
+                    <div class="form-group horizontal">
+                        <label>同步声明</label>
+                        <div class="input-wrapper">
+                            <div class="checkbox-wrapper">
+                                <input type="checkbox" id="promote-toggle" name="promote-toggle" checked>
+                                <label for="promote-toggle">在文章底部添加同步声明</label>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div class="form-group horizontal">
-                    <label for="sync-type">博客园同步文章类型:</label>
-                    <select id="sync-type" name="sync-type">
-                        <option value="1">随笔</option>
-                        <option value="2">文章</option>
-                        <option value="3">日志</option>
-                    </select>
-                </div>
-                <div class="form-group horizontal">
-                    <label for="promote-toggle">添加底部同步声明:</label>
-                    <input type="checkbox" id="promote-toggle" name="promote-toggle" checked>
-                </div>
-                <button type="button" class="save-button" id="save-settings">保存设置</button>
+                
+                <button type="button" class="save-button" id="save-settings">
+                    保存设置
+                </button>
             </form>
         </div>
 
         <div class="tab-content" id="about">
-            <h3>ArticleSync 是一个浏览器扩展，帮助用户轻松将文章同步发布到多个社交平台。它提供了一站式解决方案，让你在不同的社交媒体平台上同步文章变得简单高效。</h3>
-            <br><h5>插件版本：1.0.0</h5>
-            <h5>版权信息：© 2024 <a href="https://MoeJue.cn" target="_blank">阿珏酱</a></h5>
-            <h5>GitHub：<a href="https://github.com/iAJue/Articlesync" target="_blank">https://github.com/iAJue/Articlesync</a></h5>
-            <img src="../images/Feeding.gif" style="width: 100%;">
+            <div class="about-content">
+                <h3>关于 ArticleSync</h3>
+                <p>
+                    ArticleSync 是一个浏览器扩展，帮助用户轻松将文章同步发布到多个社交平台。
+                    它提供了一站式解决方案，让你在不同的社交媒体平台上同步文章变得简单高效。
+                </p>
+                
+                <div class="info-item">
+                    <strong>插件版本：</strong>1.1.0
+                </div>
+                <div class="info-item">
+                    <strong>版权信息：</strong>© 2024 <a href="https://MoeJue.cn" target="_blank">阿珏酱</a>
+                </div>
+                <div class="info-item">
+                    <strong>GitHub：</strong><a href="https://github.com/iAJue/Articlesync" target="_blank">https://github.com/iAJue/Articlesync</a>
+                </div>
+                
+                <img src="../images/Feeding.gif" alt="ArticleSync">
+            </div>
         </div>
     </div>
+    
+    <div id="toast" class="toast"></div>
 
     <script src="options.js"></script>
 </body>
-
 </html>
